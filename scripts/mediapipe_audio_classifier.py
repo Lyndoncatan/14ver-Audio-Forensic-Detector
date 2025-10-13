@@ -9,7 +9,6 @@ import sys
 import base64
 import tempfile
 import os
-import urllib.request
 from scipy.io import wavfile
 import subprocess
 
@@ -25,14 +24,18 @@ except ImportError:
     from mediapipe.tasks.python.components import containers
     from mediapipe.tasks.python import audio
 
-def download_yamnet_model():
-    """Download YAMNet model if not exists"""
-    model_path = 'yamnet.tflite'
+def get_yamnet_model_path():
+    """Get local YAMNet model path"""
+    # Get the directory where this script is located
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    model_path = os.path.join(script_dir, 'yamnet.tflite')
+    
     if not os.path.exists(model_path):
-        print("📥 Downloading YAMNet model...")
-        url = 'https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite'
-        urllib.request.urlretrieve(url, model_path)
-        print("✅ YAMNet model downloaded successfully")
+        print(f"❌ YAMNet model not found at: {model_path}")
+        print("Please ensure yamnet.tflite is in the scripts directory")
+        raise FileNotFoundError(f"YAMNet model not found at {model_path}")
+    
+    print(f"✅ Using local YAMNet model: {model_path}")
     return model_path
 
 def classify_audio_with_mediapipe(audio_data_base64, filename="uploaded_audio"):
@@ -50,8 +53,8 @@ def classify_audio_with_mediapipe(audio_data_base64, filename="uploaded_audio"):
             temp_file.write(audio_bytes)
             temp_path = temp_file.name
         
-        # Download model if needed
-        model_path = download_yamnet_model()
+        # Get local model path
+        model_path = get_yamnet_model_path()
         
         # Read audio file
         sample_rate, wav_data = wavfile.read(temp_path)

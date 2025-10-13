@@ -555,7 +555,7 @@ export default function SonarView({ audioData }: SonarViewProps) {
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex justify-between md:flex-row flex-col items-center mb-6">
         <h2 className="text-2xl font-bold text-purple-600">Advanced Sonar Visualization</h2>
 
         {/* View Mode Controls */}
